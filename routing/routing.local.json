@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "capabilityTiers": {
+    "read-cheap": {
+      "summary": "Fast read-only exploration, search, and summarization.",
+      "typicalRoles": [
+        "toolkit-researcher"
+      ],
+      "defaultModel": null
+    },
+    "code-fast": {
+      "summary": "Balanced coding, tests, and mechanical edits within a brief.",
+      "typicalRoles": [
+        "toolkit-implementer"
+      ],
+      "defaultModel": null
+    },
+    "reason-strong": {
+      "summary": "Architecture, ambiguous tradeoffs, and integration decisions.",
+      "typicalRoles": [
+        "toolkit-architect"
+      ],
+      "defaultModel": "inherit"
+    },
+    "review-independent": {
+      "summary": "Consequential review; prefer a different model family from implementers when available.",
+      "typicalRoles": [
+        "toolkit-reviewer"
+      ],
+      "defaultModel": null
+    }
+  },
+  "harnesses": {
+    "cursor": {
+      "enabled": true,
+      "roles": {
+        "toolkit-architect": {
+          "capabilityTier": "reason-strong",
+          "model": "inherit"
+        },
+        "toolkit-researcher": {
+          "capabilityTier": "read-cheap",
+          "model": "composer-2.5-fast"
+        },
+        "toolkit-implementer": {
+          "capabilityTier": "code-fast",
+          "model": "composer-2.5-fast"
+        },
+        "toolkit-reviewer": {
+          "capabilityTier": "review-independent",
+          "model": "claude-opus-5-thinking-high"
+        }
+      }
+    },
+    "claude": {
+      "enabled": true,
+      "roles": {
+        "toolkit-architect": {
+          "capabilityTier": "reason-strong",
+          "model": "inherit"
+        },
+        "toolkit-researcher": {
+          "capabilityTier": "read-cheap",
+          "model": "haiku"
+        },
+        "toolkit-implementer": {
+          "capabilityTier": "code-fast",
+          "model": "sonnet"
+        },
+        "toolkit-reviewer": {
+          "capabilityTier": "review-independent",
+          "model": "opus"
+        }
+      }
+    },
+    "codex": {
+      "enabled": true,
+      "roles": {
+        "toolkit-architect": {
+          "capabilityTier": "reason-strong",
+          "model": "gpt-6.1-sol"
+        },
+        "toolkit-researcher": {
+          "capabilityTier": "read-cheap",
+          "model": "gpt-5.6-luna"
+        },
+        "toolkit-implementer": {
+          "capabilityTier": "code-fast",
+          "model": "gpt-6.1-terra"
+        },
+        "toolkit-reviewer": {
+          "capabilityTier": "review-independent",
+          "model": "gpt-6.1-sol"
+        }
+      }
+    },
+    "copilot": {
+      "enabled": false,
+      "roles": {}
+    }
+  }
+}

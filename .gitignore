@@ -3,9 +3,6 @@ plans/
 backups/
 local/
 
-# Machine-specific routing (use routing.example.json when added)
-routing/routing.local.json
-
 # macOS
 .DS_Store
 .AppleDouble

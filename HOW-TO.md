@@ -41,7 +41,7 @@ Run `render.py` before `--dry-run` or whenever sources or routing change. `--dry
 | Operating contract | [AGENTS.md](./AGENTS.md) | Rendered to Cursor rule + Claude/Codex/Copilot adapters |
 | Skills (11) | [skills/](./skills/) | **Pinned (5):** `writing-mstest-tests`, `test-anti-patterns`, `analyzing-dotnet-performance`, `azure-diagnostics`, `azure-well-architected`. **Local (6):** `change-review`, `cross-stack-debugging`, `dependency-upgrade`, `application-security-review`, `orchestrate-work`, `handoff-resume` |
 | Roles (4) | [roles/prompts/](./roles/prompts/), [manifest.json](./roles/manifest.json) | `architect`, `researcher`, `implementer`, `reviewer` → `toolkit-*` adapters |
-| Routing | [routing/routing.example.json](./routing/routing.example.json) + gitignored `routing.local.json` | Capability tiers; per-harness model IDs; doctor refuses silent substitution |
+| Routing | [routing/routing.example.json](./routing/routing.example.json) + committed `routing.local.json` | Capability tiers; per-harness model IDs; doctor refuses silent substitution |
 | Adapters | `adapters/*/generated/` | Cursor, Claude, Codex, Copilot formats from `render.py` |
 | Scripts | [scripts/](./scripts/) | `render.py`, `install.py`, `doctor.py`, `continuity.py` |
 | Handoff templates | [templates/handoff/](./templates/handoff/) | Seed `<worktree>/.agents/tasks/<task-id>/` |
@@ -75,7 +75,7 @@ Disabled harnesses must not have active install links; doctor fails if they do.
 - **`<worktree>/.agents`:** project artifacts—`tasks/<task-id>/` for plans/checkpoints, `reviews/` for saved reviews, `research/` for substantial research, and optional `archive/`. **Git + tests** override narrative files.
 - **Harness dirs:** `~/.cursor`, `~/.claude`, etc.—installed artifacts only. Native plan files, checkpoints, and session resume are **convenience**, not portable handoff.
 
-**Gitignored:** `plans/`, `backups/`, `local/`, `routing/routing.local.json`, caches, local generated scratch ([.gitignore](./.gitignore)).
+**Gitignored:** `plans/`, `backups/`, `local/`, caches, local generated scratch ([.gitignore](./.gitignore)).
 
 ## Everyday task flow
 
@@ -142,7 +142,7 @@ Hooks call `continuity.py hook --harness <name> --event <Event>`; they detect st
 
 ## Model routing customization
 
-1. Copy [routing/routing.example.json](./routing/routing.example.json) to `routing/routing.local.json` (gitignored). The example keeps **every harness `enabled: false`** with placeholder model IDs—safe to commit as a template only.
+1. Copy [routing/routing.example.json](./routing/routing.example.json) to `routing/routing.local.json` (committed). The example keeps **every harness `enabled: false`** with placeholder model IDs—safe to commit as a template only.
 2. Replace placeholder IDs with harness-specific values for each role you use. Set `enabled: true` only for harnesses you intend to activate.
 3. **Claude** mappings in this toolkit accept stable aliases: `inherit`, `haiku`, `sonnet`, `opus` (doctor rejects unknown aliases when Claude is enabled).
 4. **Cursor** mappings use concrete model IDs from `cursor-agent --list-models` (or `cursor --list-models`); doctor fails if an enabled role references an ID not returned by that command when the CLI is available.
@@ -167,7 +167,7 @@ Local-only skills: record in lock only if you add a local provenance convention;
 - **No secrets** or client task/ticket content in the personal remote; handoff dirs in worktrees stay out of `~/.agents` pushes.
 - **Hooks:** warn-only here; blocking varies by harness (doctor lists `can_block`).
 - **Package installs:** default `--ignore-scripts` / explicit opt-in per [AGENTS.md](./AGENTS.md).
-- Cloud agents do not automatically receive `routing.local.json` or gitignored overlays.
+- Cloud agents do not automatically receive gitignored overlays.
 
 ## Troubleshooting
 

@@ -12,7 +12,7 @@
 
 **Shipped:** see [HOW-TO.md](./HOW-TO.md) for commands, activation matrix, and flows. Summary: [AGENTS.md](./AGENTS.md); 11 skills (5 pinned upstream + 6 local, including `application-security-review`); four roles in `roles/prompts/` with `routing/routing.example.json`; `render` / `install` / `doctor` / `continuity`; handoff templates; `sources.lock.json` and `licenses/`; continuity hooks (warn-only where the harness cannot block).
 
-**Safe bootstrap:** [routing/routing.example.json](./routing/routing.example.json) ships with all harnesses **`enabled: false`** and placeholder model IDs. Copy to gitignored `routing/routing.local.json`, set real Cursor IDs and Claude aliases (`inherit|haiku|sonnet|opus`), then explicitly enable each harness before `install.py --apply`.
+**Safe bootstrap:** [routing/routing.example.json](./routing/routing.example.json) ships with all harnesses **`enabled: false`** and placeholder model IDs. Copy to `routing/routing.local.json` (committed; edit it per machine if needed), set real Cursor IDs and Claude aliases (`inherit|haiku|sonnet|opus`), then explicitly enable each harness before `install.py --apply`.
 
 **Typical activation:** a local `routing.local.json` may enable Cursor, Claude, and Codex; Copilot adapters are still **rendered** under `adapters/*/generated/` but stay off until enabled. Cursor operating contract and skills are runtime-verified; toolkit role files install as managed copies under `~/.cursor/agents/` but are **not** Task subagent types in the current CLI—use worker types with portable role text until that gap closes. Claude install is validated by toolkit `doctor.py`; live model smoke requires `claude auth login` (not verified here). Codex installs the contract, hooks, and custom agents under `~/.codex`; it discovers `~/.agents/skills` natively. Review the installed hooks with `/hooks`, then verify `/skills` and `/agent` in a new session.
 
@@ -20,7 +20,7 @@
 
 ## Gitignored / local-only
 
-Never commit: `plans/`, `backups/`, `local/` (e.g. `install-state.json`), `routing/routing.local.json`, macOS/editor noise, Python caches, generated adapter scratch. Inspect [.gitignore](./.gitignore) before push.
+Never commit: `plans/`, `backups/`, `local/` (e.g. `install-state.json`), macOS/editor noise, Python caches, generated adapter scratch. Inspect [.gitignore](./.gitignore) before push.
 
 ## Safety
 
