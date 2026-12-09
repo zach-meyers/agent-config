@@ -626,7 +626,7 @@ def validate_codex_features(
         warnings.append("codex feature check failed")
         return
     features = parse_codex_features_output(proc.stdout)
-    for feature in ("hooks", "multi_agent", "skill_search"):
+    for feature in ("hooks", "multi_agent_v2"):
         if not features.get(feature, False):
             failures.append(f"codex required feature unavailable: {feature}")
 

@@ -952,8 +952,7 @@ import sys
 
 if sys.argv[1:] == ["features", "list"]:
     print("hooks stable false")
-    print("multi_agent stable true")
-    print("skill_search stable true")
+    print("multi_agent_v2 stable true")
 elif sys.argv[1:] == ["--version"]:
     print("codex-cli test")
 """,
