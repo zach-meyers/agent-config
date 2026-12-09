@@ -516,6 +516,24 @@ def remove_obsolete_symlinks(
     return actions, removed
 
 
+def skip_app_managed_skills(root: Path, links: list[dict[str, str]]) -> list[dict[str, str]]:
+    """Drop skill links whose destination is a real directory.
+
+    A real directory means another application installed that skill. It stays
+    app-managed, so the installer neither replaces it nor fails on it.
+    """
+    skills_root = (root / "skills").resolve()
+    kept: list[dict[str, str]] = []
+    for entry in links:
+        source = Path(entry["source"]).resolve()
+        dest = Path(entry["path"])
+        if source.parent == skills_root and dest.is_dir() and not dest.is_symlink():
+            print(f"note: skipped app-managed skill: {dest}", file=sys.stderr)
+            continue
+        kept.append(entry)
+    return kept
+
+
 def preflight_install(
     root: Path,
     routing: dict[str, Any],
@@ -529,6 +547,7 @@ def preflight_install(
     copies = planned_managed_copies(root, routing)
     planned_paths = planned_path_set(links, copies)
     obsolete = obsolete_symlinks_from_prior(prior, planned_paths)
+    links = skip_app_managed_skills(root, links)
     for entry in links:
         err = preflight_symlink(Path(entry["path"]), Path(entry["source"]))
         if err:
