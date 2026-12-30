@@ -19,6 +19,7 @@
       "promptFile": "prompts/researcher.md",
       "capabilityTier": "read-cheap",
       "readOnly": true,
+      "allowShell": true,
       "inheritsOrchestratorModel": false,
       "fallbacks": {
         "cursor": "explore"
@@ -41,6 +42,7 @@
       "promptFile": "prompts/reviewer.md",
       "capabilityTier": "review-independent",
       "readOnly": true,
+      "allowShell": true,
       "inheritsOrchestratorModel": false,
       "fallbacks": {
         "cursor": "deep-reasoner"

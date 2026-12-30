@@ -346,8 +346,19 @@ def validate_generated_artifacts(root: Path, failures: list[str]) -> None:
         if not role.get("readOnly"):
             continue
         claude_agent = claude_gen / "agents" / f"{role['adapterName']}.md"
-        if claude_agent.is_file() and "Bash" in claude_agent.read_text(encoding="utf-8"):
+        if not claude_agent.is_file():
+            continue
+        frontmatter = claude_agent.read_text(encoding="utf-8").split("---", 2)[1]
+        tools_line = next(
+            (line.split(":", 1)[1] for line in frontmatter.splitlines() if line.startswith("tools:")),
+            "",
+        )
+        declared_tools = {tool.strip() for tool in tools_line.split(",") if tool.strip()}
+        if not role.get("allowShell") and "Bash" in declared_tools:
             failures.append(f"readonly claude agent includes Bash: {role['adapterName']}")
+        for write_tool in ("Edit", "Write"):
+            if write_tool in declared_tools:
+                failures.append(f"readonly claude agent includes {write_tool}: {role['adapterName']}")
 
     validate_codex_generated_artifacts(root, failures)
 

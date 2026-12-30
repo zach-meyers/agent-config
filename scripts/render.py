@@ -10,7 +10,9 @@ from pathlib import Path
 from typing import Any
 
 from _toolkit import (
+    CLAUDE_READONLY_SHELL_TOOLS,
     CLAUDE_READONLY_TOOLS,
+    COPILOT_READONLY_SHELL_TOOLS,
     COPILOT_READONLY_TOOLS,
     HOOK_EVENTS,
     agents_root,
@@ -122,7 +124,7 @@ def render_cursor(root: Path, routing: dict) -> list[str]:
         ]
         if route and route.get("model") and route["model"] != "inherit":
             fm.append(f"model: {route['model']}")
-        if role.get("readOnly"):
+        if role.get("readOnly") and not role.get("allowShell"):
             fm.append("readonly: true")
         agent_path = out / "agents" / f"{adapter_name}.md"
         write_text_atomic(agent_path, compose_frontmatter_document(fm, prompt, marker))
@@ -157,7 +159,8 @@ def render_claude(root: Path, routing: dict) -> list[str]:
         if route and route.get("model") and route["model"] != "inherit":
             fm.append(f"model: {route['model']}")
         if role.get("readOnly"):
-            fm.append(f"tools: {CLAUDE_READONLY_TOOLS}")
+            tools = CLAUDE_READONLY_SHELL_TOOLS if role.get("allowShell") else CLAUDE_READONLY_TOOLS
+            fm.append(f"tools: {tools}")
         agent_path = out / "agents" / f"{adapter_name}.md"
         write_text_atomic(agent_path, compose_frontmatter_document(fm, prompt, marker))
         sources.append(str(agent_path.relative_to(root)))
@@ -229,7 +232,8 @@ def render_copilot(root: Path, routing: dict) -> list[str]:
             fm.append(f"model: {route['model']}")
         if role.get("readOnly"):
             fm.append("tools:")
-            for tool in COPILOT_READONLY_TOOLS:
+            tools = COPILOT_READONLY_SHELL_TOOLS if role.get("allowShell") else COPILOT_READONLY_TOOLS
+            for tool in tools:
                 fm.append(f"  - {tool}")
         agent_path = out / "agents" / f"{adapter_name}.agent.md"
         write_text_atomic(agent_path, compose_frontmatter_document(fm, prompt, marker))

@@ -40,7 +40,9 @@ CURSOR_ROLE_FALLBACKS: dict[str, str] = {
 }
 
 CLAUDE_READONLY_TOOLS = "Read, Grep, Glob, WebSearch, WebFetch"
+CLAUDE_READONLY_SHELL_TOOLS = "Read, Grep, Glob, Bash, WebSearch, WebFetch"
 COPILOT_READONLY_TOOLS = ["read", "search"]
+COPILOT_READONLY_SHELL_TOOLS = ["read", "search", "execute"]
 
 HOOK_EVENTS: dict[str, dict[str, dict[str, Any]]] = {
     "cursor": {

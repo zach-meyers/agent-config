@@ -284,6 +284,51 @@ class RenderTests(ToolkitFixtureTestCase):
         parsed = tomllib.loads(body)
         self.assertIn("name", parsed)
 
+    def test_allow_shell_on_readonly_roles_renders_per_harness(self) -> None:
+        self.run_in_fixture("render.py")
+        for adapter in ("toolkit-reviewer", "toolkit-researcher"):
+            cursor_md = (
+                self.agents_root / f"adapters/cursor/generated/agents/{adapter}.md"
+            ).read_text(encoding="utf-8")
+            self.assertNotIn("readonly: true", cursor_md)
+
+            claude_md = (
+                self.agents_root / f"adapters/claude/generated/agents/{adapter}.md"
+            ).read_text(encoding="utf-8")
+            frontmatter = claude_md.split("---", 2)[1]
+            self.assertIn("Bash", frontmatter)
+            self.assertNotIn("Edit", frontmatter)
+            self.assertNotIn("Write", frontmatter)
+
+            codex_toml = (
+                self.agents_root / f"adapters/codex/generated/agents/{adapter}.toml"
+            ).read_text(encoding="utf-8")
+            self.assertIn('sandbox_mode = "read-only"', codex_toml)
+
+            copilot_md = (
+                self.agents_root / f"adapters/copilot/generated/agents/{adapter}.agent.md"
+            ).read_text(encoding="utf-8")
+            self.assertIn("  - execute", copilot_md)
+
+    def test_readonly_role_without_allow_shell_stays_strict(self) -> None:
+        manifest_path = self.agents_root / "roles" / "manifest.json"
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        for role in manifest["roles"]:
+            if role["id"] == "researcher":
+                role["allowShell"] = False
+        manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+
+        self.run_in_fixture("render.py")
+        cursor_md = (
+            self.agents_root / "adapters/cursor/generated/agents/toolkit-researcher.md"
+        ).read_text(encoding="utf-8")
+        self.assertIn("readonly: true", cursor_md)
+
+        claude_md = (
+            self.agents_root / "adapters/claude/generated/agents/toolkit-researcher.md"
+        ).read_text(encoding="utf-8")
+        self.assertNotIn("Bash", claude_md.split("---", 2)[1])
+
 
 class InstallTests(ToolkitFixtureTestCase):
     def setUp(self) -> None:
